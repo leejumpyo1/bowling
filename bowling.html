@@ -201,7 +201,7 @@ const I18N = {
   s1:'참석자', s2:'라인 배정', s3:'점수', s4:'결과',
   going:'참석 {0} · 불참 {1} · 미응답 {2}', copy_poll:'참석 조사 문구', all:'전체', none:'해제',
   no_members:'먼저 「회원」 탭에서 회원을 추가하세요.',
-  ocr_tot_ok:'합계(TOT) 확인 ✓', ocr_tot_bad:'합계(TOT)와 안 맞음, 직접 확인: {0}', lanes_img_btn:'공유', photo_share:'공유', photo_hint:'이 브라우저에서는 바로 공유가 안 돼요. 「저장」 후 카톡에서 사진으로 보내 주세요 (또는 크롬/사파리에서 열기).', lanes_kakao_desc:'라인 배정표 · 사진을 누르면 앱에서 크게 보여요 👀', kk_bowling:'볼링 정기전', kk_dinner:'회식', kk_check:'「앱 열기」에서 참석/불참 체크 🙌', lanes_img_title:'라인 배정', lanes_img_sub:'참석 {0}명 · {1}개 라인', ppl_short:'명',
+  cash_edit_h:'내역 수정', cash_inc:'수입', cash_month_only:'날짜 없이 「{0}」로만 기록된 내역입니다. 날짜를 바꾸면 그 날짜로 저장돼요.', ocr_tot_ok:'합계(TOT) 확인 ✓', ocr_tot_bad:'합계(TOT)와 안 맞음, 직접 확인: {0}', lanes_img_btn:'공유', photo_share:'공유', photo_hint:'이 브라우저에서는 바로 공유가 안 돼요. 「저장」 후 카톡에서 사진으로 보내 주세요 (또는 크롬/사파리에서 열기).', lanes_kakao_desc:'라인 배정표 · 사진을 누르면 앱에서 크게 보여요 👀', kk_bowling:'볼링 정기전', kk_dinner:'회식', kk_check:'「앱 열기」에서 참석/불참 체크 🙌', lanes_img_title:'라인 배정', lanes_img_sub:'참석 {0}명 · {1}개 라인', ppl_short:'명',
   teams_n:'라인 수', gen:'라인 배정', reshuffle:'다시 섞기', copy_teams:'라인 명단 복사',
   team:'{0} 라인', avg_short:'평균', no_team:'미배정', sum_avg:'평균합 {0} · 평균 {1}', team_score:'합계 {0}',
   need_att:'참석자를 2명 이상 선택하세요.',
@@ -788,7 +788,7 @@ function vFees(){
   // 2) cash entries
   const es = cashEntries().filter(e=>ymOf(e.date)===ym).sort((a,b)=>(a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:(a.createdAt||0)-(b.createdAt||0));
   h += `<div class="card"><div class="row between"><h2>🧾 ${esc(t('fee_exp_h'))}</h2><span class="hint">−${esc(won(f.exp))}${f.inc?` · +${esc(won(f.inc))}`:''}</span></div>
-    <div class="list" style="margin-top:6px">${es.length?es.map(e=>`<div class="it"><span class="hint" style="width:34px;font-size:12px">${esc(entryDay(e))}</span><span>${CAT_ICON[e.type==='inc'?'inc':(e.cat||'etc')]||'📦'}</span><span class="grow" style="font-size:14px">${esc(e.item||'—')}</span><b class="${e.type==='inc'?'pos':'neg'}" style="white-space:nowrap">${e.type==='inc'?'+':'−'}${esc(won(e.amount))}</b>${adm?`<button class="btn ghost sm" data-act="delCash" data-id="${e.id}">✕</button>`:''}</div>`).join(''):`<div class="empty" style="padding:10px">—</div>`}</div>
+    <div class="list" style="margin-top:6px">${es.length?es.map(e=>`<div class="it"><span class="hint" style="width:34px;font-size:12px">${esc(entryDay(e))}</span><span>${CAT_ICON[e.type==='inc'?'inc':(e.cat||'etc')]||'📦'}</span><span class="grow" style="font-size:14px">${esc(e.item||'—')}</span><b class="${e.type==='inc'?'pos':'neg'}" style="white-space:nowrap">${e.type==='inc'?'+':'−'}${esc(won(e.amount))}</b>${adm?`<button class="btn ghost sm" data-act="editCash" data-id="${e.id}" title="${esc(t('edit'))}">✎</button>`:''}</div>`).join(''):`<div class="empty" style="padding:10px">—</div>`}</div>
     ${adm?`<div class="grid2" style="margin-top:12px">
       <label class="f">${esc(t('date'))}<input class="in" type="date" id="fe_date" data-d="fe_date" value="${esc(dv('fe_date', ym===ymNow()?today():ym+'-01'))}"></label>
       <label class="f">${esc(t('amount'))}<input class="in" type="number" id="fe_amt" data-d="fe_amt" value="${esc(dv('fe_amt'))}" inputmode="numeric" placeholder="157500"></label>
@@ -977,6 +977,15 @@ function renderModal(){
     <div class="grid2"><label class="f">${esc(t('amount'))}<input class="in" type="number" id="fm_amt" data-d="fm_amt" inputmode="numeric" value="${esc(dv('fm_amt', isPaid(v)?v.a:feeDues(y)))}"></label>
     <label class="f">${esc(t('date'))}<input class="in" type="date" id="fm_date" data-d="fm_date" value="${esc(dv('fm_date', isPaid(v)&&v.d?v.d:today()))}"></label></div>
     <div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn ghost" data-act="feeSave" data-v="none">${esc(t('fee_mark_unpaid'))}</button><button class="btn ghost" data-act="feeSave" data-v="pause">⏸ ${esc(t('fee_mark_pause'))}</button><span class="grow"></span><button class="btn" data-act="mclose">${esc(t('cancel'))}</button><button class="btn pri" data-act="feeSave" data-v="paid">✓ ${esc(t('fee_mark_paid'))}</button></div>`; }
+  else if(M.type==='cash'){ const e=S.ledger.find(x=>x.id===M.id)||{}; const typ=dv('ce_type', e.type||'exp'); const full=String(e.date||'').length>=10;
+    body = `<h3>✎ ${esc(t('cash_edit_h'))}</h3>
+    <div class="pills"><button class="pill ${typ==='exp'?'on':''}" data-act="ceType" data-v="exp">− ${esc(t('rep_exp'))}</button><button class="pill ${typ==='inc'?'on':''}" data-act="ceType" data-v="inc">＋ ${esc(t('cash_inc'))}</button></div>
+    <div class="grid2" style="margin-top:12px"><label class="f">${esc(t('date'))}<input class="in" type="date" id="ce_date" data-d="ce_date" value="${esc(dv('ce_date', full?e.date:(e.date?e.date+'-01':today())))}"></label>
+    <label class="f">${esc(t('amount'))}<input class="in" type="number" inputmode="numeric" id="ce_amt" data-d="ce_amt" value="${esc(dv('ce_amt', e.amount??''))}"></label></div>
+    ${full?'':`<div class="hint" style="margin-top:6px">${esc(t('cash_month_only', ymLabel(ymOf(e.date)||ymNow())))}</div>`}
+    <label class="f" style="margin-top:10px">${esc(t('fee_item'))}<input class="in" id="ce_item" data-d="ce_item" value="${esc(dv('ce_item', e.item||''))}"></label>
+    ${typ==='exp'?`<div class="pills" style="margin-top:10px">${CATS.map(c=>`<button class="pill ${dv('ce_cat', e.cat||'etc')===c?'on':''}" data-act="ceCat" data-v="${c}">${CAT_ICON[c]} ${esc(t('cat_'+c))}</button>`).join('')}</div>`:''}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-act="delCash" data-id="${M.id}" style="color:var(--bad,#d33)">🗑 ${esc(t('delete'))}</button><span class="grow"></span><button class="btn pri" data-act="saveCash">${esc(t('save'))}</button></div>`; }
   else if(M.type==='feeSet'){ const y=(S.feeYm||ymNow()).slice(0,4); const d=feeDoc(y)||{}; body = `<h3>⚙️ ${esc(t('fee_set_h'))} · ${y}</h3>
     <label class="f">${esc(t('fee_dues_l'))}<input class="in" type="number" id="fs_dues" data-d="fs_dues" inputmode="numeric" value="${esc(dv('fs_dues', feeDues(y)))}"></label>
     <label class="f" style="margin-top:10px">${esc(t('fee_carry_l', y))}<input class="in" type="number" id="fs_carry" data-d="fs_carry" inputmode="numeric" value="${esc(dv('fs_carry', d.carry??0))}"></label>
@@ -992,7 +1001,7 @@ function copyText(txt){
   try{ navigator.clipboard.writeText(txt).then(()=>toast(t('copied'))).catch(()=>{ S.modal={type:'copy',text:txt}; renderModal(); }); }
   catch(e){ S.modal={type:'copy',text:txt}; renderModal(); }
 }
-function closeModal(){ S.modal=null; ['em_name','em_avg','em_active','eg_date','eg_time','eg_place','fm_amt','fm_date','fs_dues','fs_carry','fs_acc'].forEach(k=>delete S.d[k]); renderModal(); }
+function closeModal(){ S.modal=null; ['em_name','em_avg','em_active','eg_date','eg_time','eg_place','fm_amt','fm_date','fs_dues','fs_carry','fs_acc','ce_type','ce_date','ce_amt','ce_item','ce_cat'].forEach(k=>delete S.d[k]); renderModal(); }
 
 
 /* ---------------- result card (KuCoin-style share image) ---------------- */
@@ -1253,6 +1262,16 @@ document.addEventListener('click', e=>{
     case 'feeRemind': { const ym=S.feeYm||ymNow(); const un=feeIds([ym]).filter(id=>!feeCell(ym,id)); const acc=feeAccount();
       copyText(t('fee_remind_text', ymLabel(ym), un.map(mname).join(', '), won(feeDues(ym.slice(0,4)))) + (acc?'\n'+t('fee_remind_acc', acc):'')); break; }
     case 'feCat': S.d.fe_cat=v; render(); break;
+    case 'editCash': if(!isAdmin()) break; S.modal={type:'cash', id}; renderModal(); break;
+    case 'ceType': S.d.ce_type=v; renderModal(); break;
+    case 'ceCat': S.d.ce_cat=v; renderModal(); break;
+    case 'saveCash': { if(!isAdmin()||!S.modal) break; const cid=S.modal.id; const e=S.ledger.find(x=>x.id===cid); if(!e) break;
+      const amt=num(dv('ce_amt', e.amount)); if(!amt){ toast(t('fee_need_amt')); break; }
+      const full=String(e.date||'').length>=10; const orig = full ? e.date : (e.date ? e.date+'-01' : '');
+      const nd = dv('ce_date', orig); const date = (nd===orig && !full) ? e.date : nd;   // month-only entries stay month-only unless the date is changed
+      const typ = dv('ce_type', e.type||'exp');
+      const upd = {type:typ, date, amount:Math.abs(amt), item:String(dv('ce_item', e.item||'')).trim()}; if(typ==='exp') upd.cat = dv('ce_cat', e.cat||'etc');
+      closeModal(); write('ledger/'+cid, ()=>S.db.collection('ledger').doc(cid).update(upd)); if(ymOf(date)) S.feeYm = ymOf(date); render(); break; }
     case 'addCash': { if(!isAdmin()) break; const amt=num(dv('fe_amt')); if(!amt){ toast(t('fee_need_amt')); document.getElementById('fe_amt')?.focus(); break; }
       const ym=S.feeYm||ymNow(); const date=dv('fe_date', ym===ymNow()?today():ym+'-01');
       const body={type:v==='inc'?'inc':'exp', date, amount:Math.abs(amt), item:(dv('fe_item')||'').trim(), createdAt:Date.now()}; if(v!=='inc') body.cat=dv('fe_cat','game');
